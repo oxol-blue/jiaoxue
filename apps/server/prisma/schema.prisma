@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  name         String
+  role         String
+  username     String       @unique
+  passwordHash String
+  courses      Course[]     @relation("TeacherCourses")
+  enrollments  Enrollment[]
+  submissions  Submission[]
+  createdAt    DateTime     @default(now())
+}
+
+model Course {
+  id          Int          @id @default(autoincrement())
+  name        String
+  description String
+  teacherId   Int
+  teacher     User         @relation("TeacherCourses", fields: [teacherId], references: [id])
+  classGroups ClassGroup[]
+  tasks       Task[]
+  enrollments Enrollment[]
+  createdAt   DateTime     @default(now())
+}
+
+model ClassGroup {
+  id          Int          @id @default(autoincrement())
+  name        String
+  courseId    Int
+  course      Course       @relation(fields: [courseId], references: [id])
+  enrollments Enrollment[]
+}
+
+model Enrollment {
+  id           Int        @id @default(autoincrement())
+  studentId    Int
+  courseId     Int
+  classGroupId Int
+  student      User       @relation(fields: [studentId], references: [id])
+  course       Course     @relation(fields: [courseId], references: [id])
+  classGroup   ClassGroup @relation(fields: [classGroupId], references: [id])
+
+  @@unique([studentId, courseId])
+}
+
+model Task {
+  id            Int          @id @default(autoincrement())
+  title         String
+  type          String
+  mode          String
+  status        String       @default("draft")
+  courseId      Int
+  course        Course       @relation(fields: [courseId], references: [id])
+  configJson    String
+  answerJson    String
+  scoreRuleJson String
+  submissions   Submission[]
+  createdAt     DateTime     @default(now())
+}
+
+model Submission {
+  id           Int      @id @default(autoincrement())
+  taskId       Int
+  studentId    Int
+  task         Task     @relation(fields: [taskId], references: [id])
+  student      User     @relation(fields: [studentId], references: [id])
+  stateJson    String
+  score        Int
+  feedbackJson String
+  submittedAt  DateTime @default(now())
+}
+
+model Asset {
+  id       Int    @id @default(autoincrement())
+  type     String
+  name     String
+  category String
+  metaJson String
+}
+

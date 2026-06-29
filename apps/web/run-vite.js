@@ -1,0 +1,1 @@
+const { execSync } = require(\"child_process\"); process.chdir(\"C:\\Users\\hcb52\\Documents\\jiaoxue\\apps\\web\"); execSync(\"node ../../node_modules/vite/bin/vite.js --host 0.0.0.0\", { stdio: \"inherit\" }); 

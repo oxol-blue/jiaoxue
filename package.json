@@ -1,0 +1,18 @@
+{
+  "name": "jiaoxue-mvp",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @jiaoxue/web",
+    "dev:server": "npm run start:dev -w @jiaoxue/server",
+    "build": "npm run build -w @jiaoxue/web && npm run build -w @jiaoxue/server",
+    "lint": "npm run lint -w @jiaoxue/web && npm run lint -w @jiaoxue/server",
+    "prisma:generate": "npm run prisma:generate -w @jiaoxue/server",
+    "prisma:migrate": "npm run prisma:migrate -w @jiaoxue/server",
+    "prisma:seed": "npm run prisma:seed -w @jiaoxue/server"
+  }
+}
