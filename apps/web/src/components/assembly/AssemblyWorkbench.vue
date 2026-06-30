@@ -11,6 +11,7 @@
           <span class="hotkey-chip" :class="{ pressed: pressedKey === 't' }" title="引导模式"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" /></svg><kbd>T</kbd>引导</span>
           <span class="hotkey-chip" :class="{ pressed: pressedKey === 'm' }" title="静音"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><line x1="23" y1="9" x2="17" y2="15" /><line x1="17" y1="9" x2="23" y2="15" /></svg><kbd>M</kbd>静音</span>
           <span class="hotkey-chip" :class="{ pressed: pressedKey === 'escape' }" title="重置"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10" /><path d="M23 20v-6h-6" /><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10" /></svg><kbd>Esc</kbd>重置</span>
+          <span class="hotkey-chip" :class="{ pressed: pressedKey === 'n' }" title="需求选型"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg><kbd>N</kbd>选型</span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -40,6 +41,12 @@
           </span>
         </div>
         <TutorialSwitch />
+        <button class="ghost icon-btn" :class="{ active: store.requirementPanelOpen }" title="需求选型 [N]" @click="store.toggleRequirementPanel()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
         <button class="ghost icon-btn" :title="store.muted ? '取消静音 [M]' : '静音 [M]'" @click="onToggleMute">
           <svg v-if="!store.muted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
@@ -58,6 +65,11 @@
         </button>
       </div>
     </div>
+
+    <RequirementPanel
+      v-if="store.requirementPanelOpen"
+      @close="store.toggleRequirementPanel()"
+    />
 
     <div class="split">
       <PartCatalog
@@ -236,6 +248,7 @@ import KnowledgeDrawer from "./KnowledgeDrawer.vue";
 import ConfirmDialog from "./ConfirmDialog.vue";
 import CompletionModal from "./CompletionModal.vue";
 import SlotTooltip from "./SlotTooltip.vue";
+import RequirementPanel from "./RequirementPanel.vue";
 import { useAssemblyStore } from "../../stores/assembly";
 import { useThreeScene } from "../three/useThreeScene";
 import { DragController } from "../three/DragController";
@@ -401,7 +414,7 @@ function handleKeydown(e: KeyboardEvent) {
   const tag = (e.target as HTMLElement)?.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA") return;
   const k = e.key.toLowerCase();
-  const shortcutKeys = ["1", "2", "3", "4", "5", "r", "t", "m", "escape"];
+  const shortcutKeys = ["1", "2", "3", "4", "5", "r", "t", "m", "escape", "n"];
   if (!shortcutKeys.includes(k)) return;
   pressedKey.value = k;
   if (pressedKeyTimer) clearTimeout(pressedKeyTimer);
@@ -418,6 +431,7 @@ function handleKeydown(e: KeyboardEvent) {
     case "t": store.toggleTutorial(); break;
     case "m": onToggleMute(); break;
     case "escape": onAskReset(); break;
+    case "n": store.toggleRequirementPanel(); break;
   }
 }
 

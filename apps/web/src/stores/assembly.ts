@@ -4,6 +4,9 @@ import type { PartDef, PartKind } from "../components/three/types";
 import { DEFAULT_PARTS, DEFAULT_SLOTS } from "../components/three/PartFactory";
 import { REQUIRED_ORDER } from "../components/three/types";
 import { STEP_HINTS } from "../data/knowledge";
+import type { SelectedPartMap } from "../data/requirements";
+import { SCENARIOS, PARTS_BY_CATEGORY, findPartById, calcTotalPrice } from "../data/requirements";
+import { evaluateBuild, type EvaluationReport } from "../data/scoring";
 
 export const useAssemblyStore = defineStore("assembly", () => {
   // 部件定义
@@ -26,6 +29,33 @@ export const useAssemblyStore = defineStore("assembly", () => {
   const completed = ref(false);
   // 开始时间
   const startedAt = ref<number>(Date.now());
+
+  // ========== 需求选配相关状态 ==========
+  /** 当前选中的场景 ID */
+  const selectedScenarioId = ref<string | null>(null);
+  /** 已选硬件映射 */
+  const selectedParts = ref<SelectedPartMap>({});
+  /** 检测报告 */
+  const evaluationReport = ref<EvaluationReport | null>(null);
+  /** 面板是否展开 */
+  const requirementPanelOpen = ref(false);
+
+  /** 当前选中的场景对象 */
+  const selectedScenario = computed(() => {
+    if (!selectedScenarioId.value) return null;
+    return SCENARIOS.find((s) => s.id === selectedScenarioId.value) ?? null;
+  });
+
+  /** 是否所有类别都已选配完毕 */
+  const allPartsSelected = computed(() => {
+    const allCategories: Array<"cpu" | "motherboard" | "gpu" | "ram" | "storage" | "psu"> = [
+      "cpu", "motherboard", "gpu", "ram", "storage", "psu"
+    ];
+    return allCategories.every((c) => selectedParts.value[c]);
+  });
+
+  /** 已选配置的预估总价 */
+  const selectedTotalPrice = computed(() => calcTotalPrice(selectedParts.value));
 
   // 基础计算属性（必须在 watch 之前定义，否则 watch 内引用会触发 TDZ）
   const remainingCount = computed(
@@ -196,6 +226,44 @@ export const useAssemblyStore = defineStore("assembly", () => {
     highlightedSlot.value = id;
   }
 
+  // ========== 需求选配方法 ==========
+
+  /** 选择场景 */
+  function selectScenario(scenarioId: string | null) {
+    selectedScenarioId.value = scenarioId;
+    // 切换场景时重置选配和检测结果
+    selectedParts.value = {};
+    evaluationReport.value = null;
+  }
+
+  /** 选择某个类别的部件 */
+  function selectPart(category: "cpu" | "motherboard" | "gpu" | "ram" | "storage" | "psu", partId: string) {
+    selectedParts.value = { ...selectedParts.value, [category]: partId };
+    // 部件变更后清除之前的检测结果
+    evaluationReport.value = null;
+  }
+
+  /** 运行配置检测 */
+  function runEvaluation() {
+    if (!selectedScenario.value || !allPartsSelected.value) return;
+    evaluationReport.value = evaluateBuild(selectedScenario.value, selectedParts.value);
+  }
+
+  /** 切换需求选型面板 */
+  function toggleRequirementPanel() {
+    requirementPanelOpen.value = !requirementPanelOpen.value;
+    if (!requirementPanelOpen.value) {
+      evaluationReport.value = null;
+    }
+  }
+
+  /** 重置需求选配 */
+  function resetSelection() {
+    selectedScenarioId.value = null;
+    selectedParts.value = {};
+    evaluationReport.value = null;
+  }
+
   return {
     parts,
     slots,
@@ -227,6 +295,19 @@ export const useAssemblyStore = defineStore("assembly", () => {
     reset,
     toggleTutorial,
     toggleMuted,
-    setHighlightedSlot
+    setHighlightedSlot,
+    // 需求选配
+    selectedScenarioId,
+    selectedScenario,
+    selectedParts,
+    evaluationReport,
+    requirementPanelOpen,
+    allPartsSelected,
+    selectedTotalPrice,
+    selectScenario,
+    selectPart,
+    runEvaluation,
+    toggleRequirementPanel,
+    resetSelection
   };
 });
